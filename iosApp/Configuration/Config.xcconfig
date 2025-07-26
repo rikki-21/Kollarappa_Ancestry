@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=KollarappaAncestry
+PRODUCT_BUNDLE_IDENTIFIER=com.rikki.kollarappaancestry.KollarappaAncestry$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0

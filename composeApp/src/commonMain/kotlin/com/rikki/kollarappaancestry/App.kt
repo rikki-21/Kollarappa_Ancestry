@@ -1,42 +1,61 @@
 package com.rikki.kollarappaancestry
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.rikki.kollarappaancestry.firebase.FirestoreServiceProvider
+import com.rikki.kollarappaancestry.models.PersonListViewModel
+import kotlinx.serialization.Serializable
+import com.rikki.kollarappaancestry.ui.AddScreen
+import org.kollarappa.familytree.ui.FamilyTreeScreen
 
-import kollarappaancestry.composeapp.generated.resources.Res
-import kollarappaancestry.composeapp.generated.resources.compose_multiplatform
+@Serializable object AddRoute
+@Serializable object TreeRoute
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Preview
 fun App() {
+    val firestore = remember { FirestoreServiceProvider.provideFirestoreService() }
+//    FirebaseInitializer.initialize()                     // first – safe no-op on iOS/Web
+    val viewModel  = remember { PersonListViewModel(firestore) }
+
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+        val nav = rememberNavController()
+        NavHost(nav, startDestination = AddRoute) {
+            composable<AddRoute> {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text("FamilyTree") },
+                            actions = {
+                                TextButton(onClick = { nav.navigate(TreeRoute) }) {
+                                    Text("Tree")
+                                }
+                            }
+                        )
+                    }
+                ) { padd ->
+                    AddScreen(viewModel, Modifier.padding(padd))
+                }
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+            composable<TreeRoute> {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text("Family Tree") },
+                            navigationIcon = {
+                                TextButton(onClick = { nav.navigateUp() }) {
+                                    Text("← Back")
+                                }
+                            }
+                        )
+                    }
+                ) { padd ->
+                    FamilyTreeScreen(viewModel, Modifier.padding(padd))
                 }
             }
         }

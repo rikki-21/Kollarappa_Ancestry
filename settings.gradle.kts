@@ -1,4 +1,5 @@
 rootProject.name = "KollarappaAncestry"
+
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -12,6 +13,8 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
+        // JetBrains Compose Multiplatform plugin and libraries
+        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 }
 
@@ -25,7 +28,13 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 }
 
 include(":composeApp")
+include(":androidApp")
+include(":iosApp")
+// Add or adjust as needed for your actual module setup:
+include(":webApp")
+include(":shared")

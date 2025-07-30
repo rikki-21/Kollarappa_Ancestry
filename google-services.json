@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "269725469720",
+    "project_id": "kollarappa-ancestry",
+    "storage_bucket": "kollarappa-ancestry.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:269725469720:android:2f8f0e82e143b038b4476d",
+        "android_client_info": {
+          "package_name": "com.rikki.kollarappaancestry"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlTamwgL74mt6VS52qI7c_bd2Nkm_Po5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -213,4 +213,16 @@ class PersonListViewModel(private val firestoreService: FirestoreService) : View
             }
         }
     }
+    // Add this to PersonListViewModel.kt
+    fun getRelationshipsForPerson(personId: String, callback: (List<Relationship>?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val relationships = firestoreService.getRelationshipsForPerson(personId)
+                callback(relationships)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message)
+                callback(null)
+            }
+        }
+    }
 }

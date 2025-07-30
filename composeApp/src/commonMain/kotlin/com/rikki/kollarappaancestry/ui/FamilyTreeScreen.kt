@@ -20,7 +20,7 @@ fun FamilyTreeScreen(
     vm: PersonListViewModel,
     modifier: Modifier = Modifier
 ) {
-    val firestoreService = FirestoreServiceProvider.provideFirestoreService()
+//    val firestoreService = FirestoreServiceProvider.provideFirestoreService()
     val state by vm.state.collectAsState()
     LaunchedEffect(Unit) { vm.handleIntent(PersonListIntent.LoadPersons) }
 
@@ -36,7 +36,7 @@ fun FamilyTreeScreen(
                     PersonCard(
                         person = p,
                         allPersons = state.allPersons,
-                        firestoreService
+                        viewModel = vm
                     )
                 }
             }
@@ -45,13 +45,14 @@ fun FamilyTreeScreen(
 }
 
 @Composable
-fun PersonCard(person: Person, allPersons: List<Person>, firestoreService: FirestoreService) {
+fun PersonCard(person: Person, allPersons: List<Person>, viewModel: PersonListViewModel) {
     var relationships by remember { mutableStateOf<List<Relationship>>(emptyList()) }
 
     LaunchedEffect(person.id) {
         // Fetch relationships for this person
-        relationships = firestoreService.getRelationshipsForPerson(person.id) ?: emptyList()
-    }
+        viewModel.getRelationshipsForPerson(person.id) { result ->
+            relationships = result ?: emptyList()
+        }    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),

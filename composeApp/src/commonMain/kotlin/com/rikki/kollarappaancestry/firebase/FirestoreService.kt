@@ -12,16 +12,16 @@ import kotlinx.coroutines.flow.flow
 import com.rikki.kollarappaancestry.models.Person
 import com.rikki.kollarappaancestry.models.Relationship
 import com.rikki.kollarappaancestry.models.RelationshipType
+import kotlin.text.set
 
 
-class FirestoreService(
-    private val firestore: FirebaseFirestore = Firebase.firestore,
-) {
-    private val personCollection = firestore.collection("persons")
-    private val relationshipCollection = firestore.collection("relationships")
+open class FirestoreService {
+    private val firestore by lazy { Firebase.firestore }
+    private val personCollection by lazy { firestore.collection("persons") }
+    private val relationshipCollection by lazy { firestore.collection("relationships") }
 
 
-    suspend fun addPerson(person: Person) {
+    open suspend fun addPerson(person: Person) {
         // Create a map to include the original data plus lowercase fields for searching
         val personData = mapOf(
             "id" to person.id,
@@ -33,6 +33,7 @@ class FirestoreService(
             "firstName_lowercase" to person.firstName.lowercase(),
             "lastName_lowercase" to person.lastName.lowercase()
         )
+//        firestore.collection("persons").document(person.id).set(personData)
         personCollection.document(person.id).set(personData)
     }
 

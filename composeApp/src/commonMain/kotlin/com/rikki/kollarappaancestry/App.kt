@@ -18,11 +18,7 @@ import org.kollarappa.familytree.ui.FamilyTreeScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App() {
-    val firestore = remember { FirestoreServiceProvider.provideFirestoreService() }
-//    FirebaseInitializer.initialize()                     // first – safe no-op on iOS/Web
-    val viewModel  = remember { PersonListViewModel(firestore) }
-
+fun App(viewModel: PersonListViewModel) {
     MaterialTheme {
         val nav = rememberNavController()
         NavHost(nav, startDestination = AddRoute) {

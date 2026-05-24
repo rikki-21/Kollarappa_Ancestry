@@ -1,6 +1,7 @@
 package com.rikki.kollarappaancestry
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,13 +18,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // Initialize Firebase first
-        Firebase.initialize(this)
+        try {
+            // Initialize Firebase first
+            Firebase.initialize(this)
+            Log.d("MainActivity", "Firebase initialized successfully")
 
-        setContent {
-            val firestore = FirestoreServiceProvider.provideFirestoreService()
-            val viewModel = PersonListViewModel(firestore)
-            App(viewModel)
+            setContent {
+                val firestore = FirestoreServiceProvider.provideFirestoreService()
+                val viewModel = PersonListViewModel(firestore)
+                App(viewModel)
+            }
+        } catch (e: Exception) {
+            Log.e("MainActivity", "Error initializing Firebase", e)
+            // Still show the app, but it will handle errors in FirestoreService
+            setContent {
+                val firestore = FirestoreServiceProvider.provideFirestoreService()
+                val viewModel = PersonListViewModel(firestore)
+                App(viewModel)
+            }
         }
     }
 }

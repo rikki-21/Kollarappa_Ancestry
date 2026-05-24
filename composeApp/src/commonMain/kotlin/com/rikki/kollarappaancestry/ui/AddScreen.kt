@@ -58,6 +58,31 @@ fun AddScreen(
                 label = { Text("Birth date (DD-MM-YYYY)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
+
+            // Gender selection
+            var genderMenuExpanded by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(genderMenuExpanded, { genderMenuExpanded = it }) {
+                OutlinedTextField(
+                    value = state.gender.ifEmpty { "Select Gender" },
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Gender") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(genderMenuExpanded) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+                ExposedDropdownMenu(genderMenuExpanded, { genderMenuExpanded = false }) {
+                    listOf("Male", "Female", "Other").forEach { gender ->
+                        DropdownMenuItem(
+                            text = { Text(gender) },
+                            onClick = {
+                                vm.handleIntent(PersonListIntent.PersonGenderChanged(gender))
+                                genderMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
             Button(
                 onClick = { vm.handleIntent(PersonListIntent.AddPerson) },
                 enabled = state.personFirstName.isNotBlank() && state.personLastName.isNotBlank()

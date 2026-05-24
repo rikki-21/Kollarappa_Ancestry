@@ -22,19 +22,26 @@ open class FirestoreService {
 
 
     open suspend fun addPerson(person: Person) {
-        // Create a map to include the original data plus lowercase fields for searching
-        val personData = mapOf(
-            "id" to person.id,
-            "firstName" to person.firstName,
-            "lastName" to person.lastName,
-            "birthDate" to person.birthDate,
-            "gender" to person.gender,
-            // Add lowercase fields for case-insensitive search
-            "firstName_lowercase" to person.firstName.lowercase(),
-            "lastName_lowercase" to person.lastName.lowercase()
-        )
-//        firestore.collection("persons").document(person.id).set(personData)
-        personCollection.document(person.id).set(personData)
+        try {
+            // Create a map to include the original data plus lowercase fields for searching
+            val personData = mapOf(
+                "id" to person.id,
+                "firstName" to person.firstName,
+                "lastName" to person.lastName,
+                "birthDate" to person.birthDate,
+                "gender" to person.gender,
+                // Add lowercase fields for case-insensitive search
+                "firstName_lowercase" to person.firstName.lowercase(),
+                "lastName_lowercase" to person.lastName.lowercase()
+            )
+            println("FirestoreService: Adding person with ID: ${person.id}")
+            personCollection.document(person.id).set(personData)
+            println("FirestoreService: Person added successfully: ${person.firstName} ${person.lastName}")
+        } catch (e: Exception) {
+            println("FirestoreService ERROR: Failed to add person - ${e.message}")
+            e.printStackTrace()
+            throw e
+        }
     }
 
     fun getPersonFlow(personId: String): Flow<Person?> = flow {
@@ -114,14 +121,23 @@ open class FirestoreService {
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun getRelationshipsForPerson(personId: String): List<Relationship>? {
         return try {
-            val snapshot = firestore.collection("relationships")
+            // Firestore doesn't support OR queries directly, so we need two queries
+            val snapshot1 = firestore.collection("relationships")
                 .where("person1Id", "==", personId)
+                .get()
+
+            val snapshot2 = firestore.collection("relationships")
                 .where("person2Id", "==", personId)
                 .get()
 
-            snapshot.documents.mapNotNull { document: DocumentSnapshot ->
-                mapDocumentToRelationship(document)
-            }
+            // Combine results and remove duplicates
+            val relationships = (snapshot1.documents + snapshot2.documents)
+                .mapNotNull { document: DocumentSnapshot ->
+                    mapDocumentToRelationship(document)
+                }
+                .distinctBy { it.id }
+
+            relationships
         } catch (e: Exception) {
             // Log the error or handle it as needed
             println("Error fetching relationships for person: ${e.message}")

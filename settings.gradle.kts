@@ -33,8 +33,3 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
-include(":androidApp")
-include(":iosApp")
-// Add or adjust as needed for your actual module setup:
-include(":webApp")
-include(":shared")

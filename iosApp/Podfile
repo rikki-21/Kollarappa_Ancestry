@@ -1,0 +1,36 @@
+platform :ios, '14.1'
+use_frameworks!
+
+target 'iosApp' do
+  # Firebase pods for iOS
+  pod 'Firebase/Core'
+  pod 'Firebase/Firestore'
+  pod 'Firebase/Auth'
+
+  # ComposeApp framework is linked directly in Xcode project settings
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.1'
+    end
+  end
+
+  # Fix the main app target
+  app_project = installer.aggregate_targets.first.user_project
+  app_project.targets.each do |target|
+    if target.name == 'iosApp'
+      target.build_configurations.each do |config|
+        config.build_settings['PRODUCT_NAME'] = 'iosApp'
+        config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.rikki.kollarappaancestry'
+      end
+    end
+  end
+  app_project.save
+end
+
+
+
+
+
